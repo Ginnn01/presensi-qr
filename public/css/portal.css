@@ -1,0 +1,215 @@
+/* Presensi QR - gaya halaman portal (login) */
+:root {
+    --hijau: #0E7A3E;
+    --hijau-tua: #07532A;
+    --hijau-muda: #E7F4EC;
+    --emas: #E8A71C;
+    --tinta: #1B2A22;
+    --abu: #5F6F66;
+    --garis: #DCE5DF;
+    --latar: #F5F8F6;
+    --putih: #FFFFFF;
+    --merah: #C2372F;
+    --merah-muda: #FDECEA;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--tinta);
+    background: var(--putih);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Tata letak dua kolom ---------- */
+.portal {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* ---------- Kolom kiri: identitas kampus ---------- */
+.portal-brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 48px 56px;
+    background: var(--hijau-tua);
+    color: #FFFFFF;
+}
+.portal-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: linear-gradient(140deg, transparent 25%, #000 100%);
+    mask-image: linear-gradient(140deg, transparent 25%, #000 100%);
+}
+.portal-brand::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: var(--emas);
+}
+.motif {
+    position: absolute;
+    right: -70px;
+    bottom: -70px;
+    width: 340px;
+    height: 340px;
+    opacity: .11;
+    pointer-events: none;
+}
+
+.identitas { position: relative; display: flex; align-items: center; gap: 14px; }
+.identitas img {
+    width: 54px; height: 54px; object-fit: contain;
+    background: #FFFFFF; border-radius: 12px; padding: 5px;
+}
+.identitas .logo-qr {
+    width: 54px; height: 54px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: var(--emas); color: var(--hijau-tua);
+    font-weight: 800; font-size: 18px;
+}
+.identitas strong { display: block; font-size: 16px; font-weight: 700; }
+.identitas div span { display: block; font-size: 13px; color: rgba(255, 255, 255, .72); }
+
+.sambutan { position: relative; max-width: 32rem; }
+.sambutan h1 {
+    margin: 0 0 16px;
+    font-size: clamp(28px, 3.1vw, 40px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+.sambutan p { margin: 0; font-size: 16px; color: rgba(255, 255, 255, .82); }
+
+.fitur { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 16px; }
+.fitur li { display: flex; gap: 14px; align-items: flex-start; }
+.fitur .ikon {
+    flex: none; width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: var(--emas);
+}
+.fitur b { display: block; font-size: 15px; font-weight: 600; }
+.fitur small { display: block; font-size: 13.5px; color: rgba(255, 255, 255, .7); }
+
+.kaki-brand { position: relative; font-size: 13px; color: rgba(255, 255, 255, .6); }
+
+/* ---------- Kolom kanan: formulir ---------- */
+.portal-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background: var(--putih);
+}
+.kotak { width: 100%; max-width: 400px; }
+.kotak h2 { margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+.kotak .sub { margin: 0 0 28px; color: var(--abu); }
+
+.pesan {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 20px; padding: 12px 14px;
+    border-radius: 10px; font-size: 14px;
+}
+.pesan svg { flex: none; margin-top: 2px; }
+.pesan.galat { background: var(--merah-muda); color: var(--merah); }
+.pesan.info { background: var(--hijau-muda); color: var(--hijau-tua); }
+
+.bidang { margin-bottom: 18px; }
+.bidang label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.masukan { position: relative; }
+.masukan .depan {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: #8A9A90; pointer-events: none;
+}
+.masukan input {
+    width: 100%; height: 48px;
+    padding: 0 46px 0 44px;
+    border: 1px solid var(--garis); border-radius: 10px;
+    background: var(--latar);
+    font: inherit; color: inherit;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.masukan input::placeholder { color: #9AA8A0; }
+.masukan input:focus {
+    outline: none;
+    border-color: var(--hijau);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(14, 122, 62, .14);
+}
+.masukan input.salah { border-color: var(--merah); }
+.lihat {
+    position: absolute; right: 6px; top: 50%;
+    transform: translateY(-50%);
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 8px;
+    background: transparent; color: #8A9A90;
+    cursor: pointer;
+}
+.lihat:hover { color: var(--tinta); background: #EAF0EC; }
+.galat-kecil { margin-top: 6px; font-size: 13px; color: var(--merah); }
+
+.baris {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    margin: 4px 0 24px; font-size: 14px;
+}
+.cek { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.cek input { width: 16px; height: 16px; accent-color: var(--hijau); }
+.baris .catatan { color: var(--abu); }
+
+.tombol {
+    width: 100%; height: 50px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 10px;
+    background: var(--hijau); color: #FFFFFF;
+    font: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+}
+.tombol:hover { background: var(--hijau-tua); }
+
+.tombol:focus-visible, .lihat:focus-visible, .cek input:focus-visible {
+    outline: 3px solid var(--emas);
+    outline-offset: 2px;
+}
+
+.bantuan {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid var(--garis);
+    text-align: center; font-size: 13.5px; color: var(--abu);
+}
+
+/* ---------- Layar HP ---------- */
+@media (max-width: 900px) {
+    .portal { grid-template-columns: 1fr; }
+    .portal-brand { gap: 22px; padding: 28px 20px 30px 26px; }
+    .sambutan h1 { margin-bottom: 8px; font-size: 24px; }
+    .sambutan p { font-size: 14.5px; }
+    .fitur, .kaki-brand { display: none; }
+    .motif { width: 200px; height: 200px; right: -50px; bottom: -70px; }
+    .portal-form { align-items: flex-start; padding: 32px 16px 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

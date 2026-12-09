@@ -1,0 +1,23 @@
+/* Presensi QR - halaman rekap dosen */
+.kepala-aksi {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px;
+    margin-bottom: 20px;
+}
+.kepala-aksi .kepala-halaman { margin-bottom: 0; }
+
+.ringkas { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.ringkas > div { padding: 14px 16px; }
+.ringkas b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ringkas span { font-size: 13px; color: var(--abu); }
+.ringkas .hadir b { color: var(--hijau); }
+.ringkas .izin b, .ringkas .sakit b { color: #8A5A00; }
+.ringkas .alfa b, .ringkas .tolak b { color: var(--merah); }
+
+.tabel select {
+    height: 34px; padding: 0 10px;
+    border: 1px solid var(--garis); border-radius: 8px; background: var(--latar);
+    font: inherit; font-size: 13.5px; color: inherit;
+}
+.tabel select:focus { outline: none; border-color: var(--hijau); box-shadow: 0 0 0 3px rgba(14, 122, 62, .14); }
+.tabel form { margin: 0; }
+.tabel td.angka, .tabel th.angka { text-align: center; font-variant-numeric: tabular-nums; }
