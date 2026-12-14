@@ -81,3 +81,19 @@
     .grid-form { grid-template-columns: 1fr; }
     .cari { max-width: none; }
 }
+
+/* ---------- Beranda admin (desain baru) ---------- */
+a.kartu-angka { color: inherit; text-decoration: none; transition: border-color .15s; }
+a.kartu-angka:hover { border-color: #B9C7BF; }
+.kartu-angka .label, .kartu-angka .angka, .kartu-angka .tautan { display: block; }
+.kartu-angka .tautan { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--hijau); }
+
+.aksi-cepat { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.kepala-bagian {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 28px 0 12px;
+}
+.kepala-bagian .judul-bagian { margin: 0; }
+.tautan-semua { font-size: 14px; font-weight: 600; color: var(--hijau); text-decoration: none; }
+.tautan-semua:hover { text-decoration: underline; }
