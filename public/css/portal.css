@@ -213,3 +213,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* ---------- Logo Universitas Malikussaleh (halaman login) ---------- */
+.identitas .lambang {
+    width: 64px; height: 64px; flex: none;
+    display: grid; place-items: center;
+    padding: 7px;
+    background: #FFFFFF; border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--emas);
+}
+.identitas .lambang img {
+    width: 100%; height: 100%; object-fit: contain;
+    padding: 0; background: none; border-radius: 0;
+}
+.logo-form { display: block; width: auto; height: 84px; margin: 0 0 24px; }
+
+@media (max-width: 900px) {
+    .identitas .lambang { width: 52px; height: 52px; padding: 6px; }
+    .logo-form { height: 68px; margin-bottom: 18px; }
+}

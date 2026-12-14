@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
 </head>
 <body>
@@ -15,8 +16,10 @@
     {{-- ===== Kolom kiri: identitas kampus ===== --}}
     <section class="portal-brand">
         <div class="identitas">
-            @if (file_exists(public_path('images/logo-unimal.png')))
-                <img src="{{ asset('images/logo-unimal.png') }}" alt="Logo Universitas Malikussaleh">
+            @if (file_exists(public_path('images/lambang-unimal.png')))
+                <span class="lambang">
+                    <img src="{{ asset('images/lambang-unimal.png') }}" alt="Lambang Universitas Malikussaleh">
+                </span>
             @else
                 <span class="logo-qr" aria-hidden="true">QR</span>
             @endif
@@ -47,7 +50,7 @@
                     <span class="ikon" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
                     </span>
-                    <span><b>Harus berada di dalam kelas</b><small>Absen diterima dalam radius 50 meter dari dosen.</small></span>
+                    <span><b>Harus berada di dalam kelas</b><small>Absen diterima dalam radius 10–20 meter dari lokasi dosen.</small></span>
                 </li>
             </ul>
         </div>
@@ -81,6 +84,9 @@
     {{-- ===== Kolom kanan: formulir masuk ===== --}}
     <section class="portal-form">
         <div class="kotak">
+            @if (file_exists(public_path('images/logo-unimal.png')))
+                <img class="logo-form" src="{{ asset('images/logo-unimal.png') }}" alt="Logo Universitas Malikussaleh">
+            @endif
             <h2>Masuk ke Presensi QR</h2>
             <p class="sub">Mahasiswa masuk dengan NIM. Dosen dan admin masuk dengan email kampus.</p>
 

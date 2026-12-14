@@ -219,3 +219,16 @@ html:fullscreen .konten { max-width: none; padding: 24px 32px; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Logo Universitas Malikussaleh (bilah atas) ---------- */
+.merek .lambang {
+    width: 46px; height: 46px; flex: none;
+    display: grid; place-items: center;
+    padding: 5px;
+    background: #FFFFFF; border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--emas);
+}
+.merek .lambang img {
+    width: 100%; height: 100%; object-fit: contain;
+    padding: 0; background: none; border-radius: 0;
+}
