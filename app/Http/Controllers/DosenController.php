@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kehadiran;
 use App\Models\MataKuliah;
+use App\Models\Penolakan;
 use App\Models\SesiAbsen;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class DosenController extends Controller
         'di_luar_radius' => 'Berada di luar radius kelas',
     ];
 
-    // Dashboard dosen: daftar mata kuliah yang diampu
+    // Dashboard dosen: ringkasan angka, jadwal mengajar, dan sesi terakhir
     public function beranda(Request $request)
     {
         $dosen = $request->user();
@@ -42,14 +43,76 @@ class DosenController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
+        $idMatkul = $mataKuliah->pluck('id');
+        $idSesi = $mataKuliah->flatMap->sesiAbsen->pluck('id');
+
+        // Sesi yang sedang berjalan, beserta jumlah mahasiswa yang sudah hadir
         $sesiAktif = $this->sesiAktifDosen($request);
-        $sesiAktif?->load('mataKuliah');
+        $sesiAktif?->load('mataKuliah')
+            ->loadCount(['kehadiran as jumlah_hadir' => fn ($q) => $q->where('status', 'hadir')]);
+
+        $jumlahMahasiswa = User::where('peran', 'mahasiswa')->count();
+
+        // Jumlah data kehadiran dan jumlah "hadir" per mata kuliah (hanya sesi yang sudah ditutup)
+        $statistik = Kehadiran::query()
+            ->join('sesi_absen', 'sesi_absen.id', '=', 'kehadiran.sesi_id')
+            ->whereIn('sesi_absen.mata_kuliah_id', $idMatkul)
+            ->where('sesi_absen.status', 'ditutup')
+            ->groupBy('sesi_absen.mata_kuliah_id')
+            ->selectRaw("sesi_absen.mata_kuliah_id, COUNT(*) AS total, SUM(CASE WHEN kehadiran.status = 'hadir' THEN 1 ELSE 0 END) AS hadir")
+            ->get()
+            ->keyBy('mata_kuliah_id');
+
+        // Persentase hadir tiap mata kuliah (null jika belum ada sesi yang ditutup)
+        $persenMatkul = $mataKuliah->mapWithKeys(function ($mk) use ($statistik) {
+            $data = $statistik->get($mk->id);
+
+            return [$mk->id => $this->persen($data->hadir ?? 0, $data->total ?? 0)];
+        });
+
+        // Angka untuk kartu ringkasan
+        $ringkasan = [
+            'matkul' => $mataKuliah->count(),
+            'sesi' => $idSesi->count(),
+            'rataRata' => $this->persen($statistik->sum('hadir'), $statistik->sum('total')),
+            'ditolak' => Penolakan::whereIn('sesi_id', $idSesi)->count(),
+        ];
+
+        // Empat sesi terakhir yang sudah ditutup
+        $sesiTerakhir = SesiAbsen::with('mataKuliah:id,nama')
+            ->whereIn('mata_kuliah_id', $idMatkul)
+            ->where('status', 'ditutup')
+            ->withCount([
+                'kehadiran as jumlah_total',
+                'kehadiran as jumlah_hadir' => fn ($q) => $q->where('status', 'hadir'),
+                'kehadiran as jumlah_izin' => fn ($q) => $q->where('status', 'izin'),
+                'kehadiran as jumlah_sakit' => fn ($q) => $q->where('status', 'sakit'),
+                'kehadiran as jumlah_alfa' => fn ($q) => $q->where('status', 'alfa'),
+            ])
+            ->latest('dibuka_at')
+            ->take(4)
+            ->get()
+            ->each(function ($sesi) {
+                $sesi->persen_hadir = $this->persen($sesi->jumlah_hadir, $sesi->jumlah_total);
+                $sesi->tanggal_pendek = $sesi->dibuka_at->day . ' '
+                    . mb_substr(self::NAMA_BULAN[$sesi->dibuka_at->month - 1], 0, 3);
+            });
 
         $sekarang = now();
         $namaHari = self::NAMA_HARI[$sekarang->dayOfWeek];
         $tanggal = $namaHari . ', ' . $sekarang->day . ' ' . self::NAMA_BULAN[$sekarang->month - 1] . ' ' . $sekarang->year;
 
-        return view('dosen.beranda', compact('dosen', 'mataKuliah', 'sesiAktif', 'namaHari', 'tanggal'));
+        $salam = match (true) {
+            $sekarang->hour < 11 => 'Selamat pagi',
+            $sekarang->hour < 15 => 'Selamat siang',
+            $sekarang->hour < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
+
+        return view('dosen.beranda', compact(
+            'dosen', 'mataKuliah', 'sesiAktif', 'namaHari', 'tanggal', 'salam',
+            'ringkasan', 'persenMatkul', 'sesiTerakhir', 'jumlahMahasiswa'
+        ));
     }
 
     // Halaman buka sesi
@@ -236,5 +299,11 @@ class DosenController extends Controller
         return SesiAbsen::where('status', 'dibuka')
             ->whereHas('mataKuliah', fn ($q) => $q->where('dosen_id', $request->user()->id))
             ->first();
+    }
+
+    // Menghitung persen bulat; null jika belum ada data
+    private function persen($bagian, $total): ?int
+    {
+        return (float) $total > 0 ? (int) round((float) $bagian / (float) $total * 100) : null;
     }
 }
