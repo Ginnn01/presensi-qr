@@ -16,6 +16,13 @@ class MahasiswaController extends Controller
     // Lokasi HP mahasiswa harus terbaca dengan ketepatan maksimal 20 meter
     private const AKURASI_MAKS_METER = 20;
 
+    private const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    private const NAMA_BULAN = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ];
+
     // Beranda mahasiswa
     public function beranda(Request $request)
     {
@@ -32,8 +39,9 @@ class MahasiswaController extends Controller
             ->all();
 
         $rekap = $this->rekapKehadiran($mhs);
+        $ringkasan = $this->ringkasan($rekap);
 
-        return view('mahasiswa.beranda', compact('mhs', 'sesiAktif', 'sudahHadir', 'rekap'));
+        return view('mahasiswa.beranda', compact('mhs', 'sesiAktif', 'sudahHadir', 'rekap', 'ringkasan'));
     }
 
     // Halaman scan QR
@@ -45,12 +53,24 @@ class MahasiswaController extends Controller
         ]);
     }
 
-    // Riwayat kehadiran
+    // Riwayat kehadiran, dikelompokkan per tanggal (bisa disaring per mata kuliah)
     public function riwayat(Request $request)
     {
-        return view('mahasiswa.riwayat', [
-            'rekap' => $this->rekapKehadiran($request->user()),
-        ]);
+        $rekap = $this->rekapKehadiran($request->user());
+
+        $mkDipilih = $request->integer('mk') ?: null;
+        $terpilih = $mkDipilih
+            ? $rekap->filter(fn ($r) => (int) $r['mk']->id === $mkDipilih)
+            : $rekap;
+
+        $ringkasan = $this->ringkasan($terpilih);
+
+        $kelompok = $terpilih
+            ->flatMap(fn ($r) => $r['pertemuan']->map(fn ($p) => $p + ['nama_mk' => $r['mk']->nama]))
+            ->sortByDesc('dibuka_at')
+            ->groupBy(fn ($p) => $this->tanggalPanjang($p['dibuka_at']));
+
+        return view('mahasiswa.riwayat', compact('rekap', 'mkDipilih', 'ringkasan', 'kelompok'));
     }
 
     // Memproses hasil scan: pemeriksaan token, HP, dan lokasi
@@ -234,6 +254,7 @@ class MahasiswaController extends Controller
                     return [
                         'ke' => $s->pertemuan,
                         'tanggal' => $s->dibuka_at->format('d/m/Y'),
+                        'dibuka_at' => $s->dibuka_at,
                         'status' => $k ? ucfirst($k->status) : ($s->status === 'dibuka' ? 'Berlangsung' : 'Alfa'),
                         'waktu' => $k?->waktu_scan?->format('H.i'),
                     ];
@@ -251,5 +272,33 @@ class MahasiswaController extends Controller
                     'persen' => $total ? (int) round($hadir / $total * 100) : null,
                 ];
             });
+    }
+
+    // Jumlah Hadir, Izin, Sakit, Alfa, dan persentase total (sesi yang berlangsung tidak dihitung)
+    private function ringkasan($rekap): array
+    {
+        $status = $rekap
+            ->flatMap(fn ($r) => $r['pertemuan']->pluck('status'))
+            ->reject(fn ($s) => $s === 'Berlangsung');
+
+        $hitung = $status->countBy();
+        $total = $status->count();
+        $hadir = $hitung->get('Hadir', 0);
+
+        return [
+            'total' => $total,
+            'hadir' => $hadir,
+            'izin' => $hitung->get('Izin', 0),
+            'sakit' => $hitung->get('Sakit', 0),
+            'alfa' => $hitung->get('Alfa', 0),
+            'persen' => $total ? (int) round($hadir / $total * 100) : null,
+        ];
+    }
+
+    // Contoh hasil: "Senin, 7 Desember 2026"
+    private function tanggalPanjang($waktu): string
+    {
+        return self::NAMA_HARI[$waktu->dayOfWeek] . ', ' . $waktu->day . ' '
+            . self::NAMA_BULAN[$waktu->month - 1] . ' ' . $waktu->year;
     }
 }
