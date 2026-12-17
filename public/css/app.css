@@ -8,7 +8,7 @@
     --tinta: #1B2A22;
     --abu: #5F6F66;
     --garis: #DCE5DF;
-       --latar: #FBF6EA;
+    --latar: #FBF6EA;
     --merah: #C2372F;
     --merah-muda: #FDECEA;
     --bayang: 0 1px 2px rgba(16, 40, 28, .06), 0 4px 16px rgba(16, 40, 28, .05);
@@ -253,14 +253,7 @@ html:fullscreen .konten { max-width: none; padding: 24px 32px; }
     background: var(--hijau); box-shadow: 0 0 0 5px rgba(14, 122, 62, .18);
 }
 
-.tata-dua { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 24px; }
-.kolom-utama { flex: 999 1 560px; min-width: 0; }
-.kolom-samping { flex: 1 1 300px; min-width: 0; }
-.tata-dua .judul-bagian { margin-top: 0; }
-
-.matkul-info { flex: 1 1 300px; min-width: 0; }
 .nama-matkul { margin: 8px 0 2px; }
-.aksi-matkul { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .bilah-hadir { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .bilah-hadir .jalur { flex: 1; height: 8px; overflow: hidden; border-radius: 4px; background: #E6ECE8; }
@@ -270,23 +263,17 @@ html:fullscreen .konten { max-width: none; padding: 24px 32px; }
 .bilah-hadir.rendah b { color: #8A5A00; }
 .bilah-hadir.kosong b { font-weight: 600; color: var(--abu); }
 
-.daftar-sesi { list-style: none; margin: 0; padding: 6px 0; }
-.daftar-sesi li + li { border-top: 1px solid #EEF2EF; }
-.daftar-sesi a { display: flex; align-items: center; gap: 12px; padding: 12px 18px; color: inherit; text-decoration: none; }
-.daftar-sesi a:hover { background: var(--latar); }
-.daftar-sesi .kode-p {
-    flex: none; width: 40px; height: 40px;
-    display: grid; place-items: center;
-    border-radius: 10px; background: var(--hijau-muda); color: var(--hijau-tua);
-    font-size: 13px; font-weight: 800;
-}
-.daftar-sesi .kode-p.rendah { background: var(--emas-muda); color: #8A5A00; }
-.daftar-sesi .teks { flex: 1; min-width: 0; }
-.daftar-sesi .teks b { display: block; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.daftar-sesi .teks small { font-size: 12.5px; color: var(--abu); }
-.daftar-sesi .persen { font-size: 13px; font-weight: 700; color: var(--hijau-tua); }
-.daftar-sesi .persen.rendah { color: #8A5A00; }
-
-@media (max-width: 860px) {
-    .aksi-matkul .tombol { flex: 1; }
-}
+/* ---------- Jadwal mengajar (kartu ringkas) ---------- */
+.jadwal-bagian { margin-top: 24px; }
+.jadwal-bagian .judul-bagian { margin-top: 0; }
+.jadwal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.jadwal { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; }
+.jadwal .matkul-judul { gap: 6px; }
+.jadwal .lencana { padding: 2px 8px; font-size: 11.5px; }
+.jadwal .nama-matkul { margin: 6px 0 0; font-size: 15.5px; font-weight: 700; }
+.jadwal-info { font-size: 13px; color: var(--abu); }
+.jadwal .bilah-hadir { margin-top: 6px; gap: 8px; }
+.jadwal .bilah-hadir .jalur { height: 6px; }
+.jadwal .bilah-hadir b { font-size: 12.5px; }
+.aksi-jadwal { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+.aksi-jadwal .tombol { flex: 1; }

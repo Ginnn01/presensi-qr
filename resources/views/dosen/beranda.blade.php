@@ -70,98 +70,63 @@
         </div>
     @endif
 
-    <div class="tata-dua">
+    {{-- ===== Jadwal mengajar (kartu ringkas) ===== --}}
+    <section class="jadwal-bagian">
+        <h2 class="judul-bagian">Jadwal mengajar</h2>
 
-        {{-- ===== Jadwal mengajar ===== --}}
-        <section class="kolom-utama">
-            <h2 class="judul-bagian">Jadwal mengajar</h2>
+        <div class="jadwal-grid">
+            @forelse ($mataKuliah as $mk)
+                @php
+                    $terakhir = $mk->sesiAbsen->max('pertemuan');
+                    $hariIni = $mk->hari === $namaHari;
+                    $sedangBerjalan = $sesiAktif && $sesiAktif->mata_kuliah_id === $mk->id;
+                    $persen = $persenMatkul[$mk->id] ?? null;
+                @endphp
+                <article class="kartu jadwal">
+                    <div class="matkul-judul">
+                        <span class="lencana lencana-hijau">{{ $mk->kode }}</span>
+                        @if ($sedangBerjalan)
+                            <span class="lencana lencana-emas">Sesi dibuka</span>
+                        @elseif ($hariIni)
+                            <span class="lencana lencana-emas">Hari ini</span>
+                        @endif
+                    </div>
 
-            <div class="daftar-matkul">
-                @forelse ($mataKuliah as $mk)
-                    @php
-                        $terakhir = $mk->sesiAbsen->max('pertemuan');
-                        $hariIni = $mk->hari === $namaHari;
-                        $sedangBerjalan = $sesiAktif && $sesiAktif->mata_kuliah_id === $mk->id;
-                        $persen = $persenMatkul[$mk->id] ?? null;
-                    @endphp
-                    <article class="kartu matkul">
-                        <div class="matkul-info">
-                            <div class="matkul-judul">
-                                <span class="lencana lencana-hijau">{{ $mk->kode }}</span>
-                                @if ($sedangBerjalan)
-                                    <span class="lencana lencana-emas">Sesi dibuka</span>
-                                @elseif ($hariIni)
-                                    <span class="lencana lencana-emas">Hari ini</span>
-                                @endif
-                            </div>
-                            <h3 class="nama-matkul">{{ $mk->nama }}</h3>
-                            <p>{{ $mk->hari }} · {{ substr($mk->jam_mulai, 0, 5) }}–{{ substr($mk->jam_selesai, 0, 5) }} · {{ $mk->ruang }} · {{ $terakhir ? $mk->sesiAbsen->count() . ' pertemuan' : 'Belum ada pertemuan' }}</p>
+                    <h3 class="nama-matkul">{{ $mk->nama }}</h3>
+                    <p class="jadwal-info">{{ $mk->hari }} · {{ substr($mk->jam_mulai, 0, 5) }}–{{ substr($mk->jam_selesai, 0, 5) }}</p>
+                    <p class="jadwal-info">{{ $mk->ruang }} · {{ $terakhir ? $mk->sesiAbsen->count() . ' pertemuan' : 'Belum ada pertemuan' }}</p>
 
-                            @if ($persen !== null)
-                                <div class="bilah-hadir {{ $persen < 80 ? 'rendah' : '' }}">
-                                    <span class="jalur"><span class="isi" style="width: {{ $persen }}%"></span></span>
-                                    <b>{{ $persen }}% hadir</b>
-                                </div>
-                            @else
-                                <div class="bilah-hadir kosong">
-                                    <span class="jalur"></span>
-                                    <b>Belum ada sesi selesai</b>
-                                </div>
-                            @endif
+                    @if ($persen !== null)
+                        <div class="bilah-hadir {{ $persen < 80 ? 'rendah' : '' }}">
+                            <span class="jalur"><span class="isi" style="width: {{ $persen }}%"></span></span>
+                            <b>{{ $persen }}% hadir</b>
                         </div>
-
-                        <div class="aksi-matkul">
-                            @if ($mk->sesiAbsen->isNotEmpty())
-                                <a class="tombol tombol-garis" href="{{ route('dosen.rekap.matkul', $mk) }}">Rekap</a>
-                            @endif
-
-                            @if ($sedangBerjalan)
-                                <a class="tombol tombol-utama" href="{{ route('dosen.sesi.tampil', $sesiAktif) }}">Lanjutkan sesi</a>
-                            @elseif ($sesiAktif)
-                                <button type="button" class="tombol tombol-garis" disabled>Tutup sesi lain dulu</button>
-                            @elseif ($terakhir >= 16)
-                                <button type="button" class="tombol tombol-garis" disabled>16 pertemuan selesai</button>
-                            @else
-                                <a class="tombol tombol-utama" href="{{ route('dosen.sesi.form', $mk) }}">Buka sesi absen</a>
-                            @endif
+                    @else
+                        <div class="bilah-hadir kosong">
+                            <span class="jalur"></span>
+                            <b>Belum ada sesi selesai</b>
                         </div>
-                    </article>
-                @empty
-                    <div class="kartu kosong">Belum ada mata kuliah. Hubungi admin untuk menambahkan mata kuliah Anda.</div>
-                @endforelse
-            </div>
-        </section>
+                    @endif
 
-        {{-- ===== Sesi terakhir ===== --}}
-        <aside class="kolom-samping">
-            <h2 class="judul-bagian">Sesi terakhir</h2>
+                    <div class="aksi-jadwal">
+                        @if ($mk->sesiAbsen->isNotEmpty())
+                            <a class="tombol tombol-garis tombol-kecil" href="{{ route('dosen.rekap.matkul', $mk) }}">Rekap</a>
+                        @endif
 
-            <div class="kartu">
-                @if ($sesiTerakhir->isEmpty())
-                    <p class="kosong">Belum ada sesi yang ditutup.</p>
-                @else
-                    <ul class="daftar-sesi">
-                        @foreach ($sesiTerakhir as $s)
-                            @php $rendah = $s->persen_hadir !== null && $s->persen_hadir < 80; @endphp
-                            <li>
-                                <a href="{{ route('dosen.rekap.sesi', $s) }}">
-                                    <span class="kode-p {{ $rendah ? 'rendah' : '' }}">P{{ $s->pertemuan }}</span>
-                                    <span class="teks">
-                                        <b>{{ $s->mataKuliah->nama }}</b>
-                                        <small>
-                                            {{ $s->tanggal_pendek }} · {{ $s->jumlah_hadir }} hadir
-                                            @if ($s->jumlah_izin) · {{ $s->jumlah_izin }} izin @endif
-                                            @if ($s->jumlah_sakit) · {{ $s->jumlah_sakit }} sakit @endif
-                                            @if ($s->jumlah_alfa) · {{ $s->jumlah_alfa }} alfa @endif
-                                        </small>
-                                    </span>
-                                    <span class="persen {{ $rendah ? 'rendah' : '' }}">{{ $s->persen_hadir !== null ? $s->persen_hadir . '%' : '–' }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </aside>
-    </div>
+                        @if ($sedangBerjalan)
+                            <a class="tombol tombol-utama tombol-kecil" href="{{ route('dosen.sesi.tampil', $sesiAktif) }}">Lanjutkan sesi</a>
+                        @elseif ($sesiAktif)
+                            <button type="button" class="tombol tombol-garis tombol-kecil" disabled>Tutup sesi lain dulu</button>
+                        @elseif ($terakhir >= 16)
+                            <button type="button" class="tombol tombol-garis tombol-kecil" disabled>16 pertemuan selesai</button>
+                        @else
+                            <a class="tombol tombol-utama tombol-kecil" href="{{ route('dosen.sesi.form', $mk) }}">Buka sesi absen</a>
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <div class="kartu kosong">Belum ada mata kuliah. Hubungi admin untuk menambahkan mata kuliah Anda.</div>
+            @endforelse
+        </div>
+    </section>
 @endsection
